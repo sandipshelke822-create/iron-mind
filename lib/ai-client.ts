@@ -23,7 +23,7 @@ export const PROVIDER_MODELS: Record<AIProvider, string> = {
 }
 
 export const PROVIDER_FALLBACK_MODELS: Record<AIProvider, string[]> = {
-  gemini: ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-1.5-pro"],
+  gemini: ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"],
   openai: ["gpt-4o", "gpt-3.5-turbo"],
   anthropic: ["claude-3-5-haiku-20241022", "claude-3-haiku-20240307"],
   deepseek: ["deepseek-reasoner"],

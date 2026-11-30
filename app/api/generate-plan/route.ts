@@ -3,6 +3,8 @@ import { getSystemPrompt } from "@/lib/prompts"
 import { createClient } from "@/lib/supabase/server"
 import { getAIClient, callAI } from "@/lib/ai-client"
 
+export const maxDuration = 60;
+
 export type PlanBlockType = "deep_work" | "revision" | "test" | "rest"
 
 export interface PlanBlock {
