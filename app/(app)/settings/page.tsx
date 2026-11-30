@@ -35,13 +35,14 @@ import {
   Languages,
 } from "lucide-react"
 
-type AIProvider = "gemini" | "openai" | "anthropic" | "deepseek"
+type AIProvider = "gemini" | "openai" | "anthropic" | "deepseek" | "groq"
 
 const PROVIDER_OPTIONS: Record<AIProvider, string> = {
   gemini: "gemini (Google)",
   openai: "openai (ChatGPT)",
   anthropic: "anthropic (Claude)",
   deepseek: "deepseek",
+  groq: "Groq (Free & Fast)",
 }
 
 const LANGUAGE_OPTIONS: Record<Language, string> = {
@@ -368,6 +369,12 @@ export default function SettingsPage() {
                         className="focus:bg-[#8B0000]/20 focus:text-[#f5f5f5] cursor-pointer"
                       >
                         deepseek
+                      </SelectItem>
+                      <SelectItem
+                        value="groq"
+                        className="focus:bg-[#8B0000]/20 focus:text-[#f5f5f5] cursor-pointer"
+                      >
+                        Groq (Free &amp; Fast)
                       </SelectItem>
                     </SelectContent>
                   </Select>

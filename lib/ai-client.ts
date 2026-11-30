@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk"
 import OpenAI from "openai"
 import { createClient } from "@/lib/supabase/server"
 
-export type AIProvider = "anthropic" | "gemini" | "deepseek" | "openai"
+export type AIProvider = "anthropic" | "gemini" | "deepseek" | "openai" | "groq"
 
 export interface AIClientResult {
   client: Anthropic | OpenAI
@@ -13,6 +13,7 @@ export interface AIClientResult {
 export const PROVIDER_BASE_URLS: Record<Exclude<AIProvider, "anthropic" | "openai">, string> = {
   gemini: "https://generativelanguage.googleapis.com/v1beta/openai/",
   deepseek: "https://api.deepseek.com",
+  groq: "https://api.groq.com/openai/v1",
 }
 
 export const PROVIDER_MODELS: Record<AIProvider, string> = {
@@ -20,6 +21,7 @@ export const PROVIDER_MODELS: Record<AIProvider, string> = {
   gemini: "gemini-2.5-flash",
   deepseek: "deepseek-chat",
   openai: "gpt-4o-mini",
+  groq: "llama-3.3-70b-versatile",
 }
 
 export const PROVIDER_FALLBACK_MODELS: Record<AIProvider, string[]> = {
@@ -27,10 +29,11 @@ export const PROVIDER_FALLBACK_MODELS: Record<AIProvider, string[]> = {
   openai: ["gpt-4o", "gpt-3.5-turbo"],
   anthropic: ["claude-3-5-haiku-20241022", "claude-3-haiku-20240307"],
   deepseek: ["deepseek-reasoner"],
+  groq: ["llama-3.1-8b-instant", "mixtral-8x7b-32768"],
 }
 
 function isValidProvider(value: string): value is AIProvider {
-  return ["anthropic", "gemini", "deepseek", "openai"].includes(value)
+  return ["anthropic", "gemini", "deepseek", "openai", "groq"].includes(value)
 }
 
 function sleep(ms: number): Promise<void> {
@@ -87,6 +90,7 @@ function isRetryableError(error: unknown): boolean {
     "unavailable",
     "overloaded",
     "rate limit",
+    "rate_limit",
     "ratelimit",
     "resource_exhausted",
     "too many requests",
@@ -182,7 +186,7 @@ export async function getAIClient(userId: string): Promise<AIClientResult> {
   const rawProvider = String(data.ai_provider).toLowerCase()
   if (!isValidProvider(rawProvider)) {
     throw new Error(
-      `Unsupported AI provider: "${data.ai_provider}". Supported providers: anthropic, gemini, deepseek, openai.`
+      `Unsupported AI provider: "${data.ai_provider}". Supported providers: anthropic, gemini, deepseek, openai, groq.`
     )
   }
 
