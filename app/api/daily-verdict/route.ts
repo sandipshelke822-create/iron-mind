@@ -277,7 +277,7 @@ JSON STRUCTURE REQUIRED:
         aiError instanceof Error ? aiError.message : String(aiError)
       console.error("[daily-verdict] AI API invocation failure:", aiError)
       return NextResponse.json(
-        { error: `AI API failure: ${message}` },
+        { error: message },
         { status: 500 }
       )
     }

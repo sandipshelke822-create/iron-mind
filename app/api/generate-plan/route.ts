@@ -335,7 +335,7 @@ CRITICAL RULES:
       const message = aiError instanceof Error ? aiError.message : String(aiError)
       console.error("[generate-plan] AI API invocation failure:", aiError)
       return NextResponse.json(
-        { error: `AI API failure: ${message}` },
+        { error: message },
         { status: 500 }
       )
     }
