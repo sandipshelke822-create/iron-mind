@@ -66,5 +66,9 @@ export function getSystemPrompt(language: string = "en"): string {
     return `CRITICAL INSTRUCTION: The user has selected Marathi. You MUST respond in Marathi (Devanagari script). The tone must still be brutal, stoic, and warrior-like.\n\n${IRON_MIND_SYSTEM_PROMPT}`
   }
 
+  if (lang === "hinglish") {
+    return `CRITICAL INSTRUCTION: The user has selected Hinglish (Hindi + English mix). You MUST respond in a natural, conversational Hinglish style. Use Roman script for Hindi words. Example: 'Aaj tumne 3 ghante waste kiye. Ye warrior mindset nahi hai.' The tone must still be brutal, stoic, and warrior-like.\n\n${IRON_MIND_SYSTEM_PROMPT}`
+  }
+
   return IRON_MIND_SYSTEM_PROMPT
 }

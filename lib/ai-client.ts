@@ -17,13 +17,13 @@ export const PROVIDER_BASE_URLS: Record<Exclude<AIProvider, "anthropic" | "opena
 
 export const PROVIDER_MODELS: Record<AIProvider, string> = {
   anthropic: "claude-3-5-sonnet-20241022",
-  gemini: "gemini-3.8-flash",
+  gemini: "gemini-2.5-flash",
   deepseek: "deepseek-chat",
   openai: "gpt-4o-mini",
 }
 
 export const PROVIDER_FALLBACK_MODELS: Record<AIProvider, string[]> = {
-  gemini: ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"],
+  gemini: ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-1.5-pro"],
   openai: ["gpt-4o", "gpt-3.5-turbo"],
   anthropic: ["claude-3-5-haiku-20241022", "claude-3-haiku-20240307"],
   deepseek: ["deepseek-reasoner"],

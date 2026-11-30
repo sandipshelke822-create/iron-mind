@@ -26,7 +26,7 @@ const LanguageContext = React.createContext<LanguageContextType>(defaultContext)
 const STORAGE_KEY = "iron_mind_language"
 
 function isValidLanguage(val: unknown): val is Language {
-  return val === "en" || val === "hi" || val === "mr"
+  return val === "en" || val === "hi" || val === "mr" || val === "hinglish"
 }
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {

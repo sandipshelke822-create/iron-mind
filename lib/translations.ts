@@ -1,4 +1,4 @@
-export type Language = "en" | "hi" | "mr"
+export type Language = "en" | "hi" | "mr" | "hinglish"
 
 export const translations = {
   en: {
@@ -67,6 +67,7 @@ export const translations = {
     "English": "English",
     "Hindi": "Hindi",
     "Marathi": "Marathi",
+    "Hinglish": "Hinglish",
     "AI Configuration": "AI Configuration",
     "Custom Intelligence": "Custom Intelligence",
     "AI Provider Settings": "AI Provider Settings",
@@ -149,6 +150,7 @@ export const translations = {
     "English": "अंग्रेजी (English)",
     "Hindi": "हिंदी (Hindi)",
     "Marathi": "मराठी (Marathi)",
+    "Hinglish": "हिंग्लिश (Hinglish)",
     "AI Configuration": "एआई कॉन्फ़िगरेशन",
     "Custom Intelligence": "कस्टम इंटेलिजेंस",
     "AI Provider Settings": "एआई प्रदाता सेटिंग्स",
@@ -231,6 +233,7 @@ export const translations = {
     "English": "इंग्रजी (English)",
     "Hindi": "हिंदी (Hindi)",
     "Marathi": "मराठी (Marathi)",
+    "Hinglish": "हिंग्लिश (Hinglish)",
     "AI Configuration": "एआय कॉन्फिगरेशन",
     "Custom Intelligence": "कस्टम इंटेलिजन्स",
     "AI Provider Settings": "एआय प्रदाता सेटिंग्ज",
@@ -245,6 +248,89 @@ export const translations = {
     "Settings saved. The AI is now using your key.": "सेटिंग्ज जतन केल्या. एआय आता आपली की वापरत आहे.",
     "API Key is required.": "एपीआय की आवश्यक आहे.",
     "Isolation: Encrypted via Supabase RLS": "सुरक्षा: Supabase RLS द्वारे एनक्रिप्ट केलेले",
+    "IRON MIND CORE": "IRON MIND CORE",
+  },
+  hinglish: {
+    // Navigation & Common
+    "Dashboard": "Dashboard",
+    "Profile": "Profile",
+    "Settings": "Settings",
+    "Sign Out": "Sign Out",
+    "Signing Out...": "Sign Out Ho Raha Hai...",
+    "Back to Dashboard": "Dashboard pe Wapas Jao",
+    "Warrior Profile": "Warrior Profile",
+    "SUCCESS PROBABILITY": "SUCCESS PROBABILITY",
+    "Full Name": "Poora Naam",
+    "Email Address": "Email Address",
+    "Update Profile": "Profile Update Karo",
+    "Saving...": "Save Ho Raha Hai...",
+    "Profile updated successfully.": "Profile successfully update ho gayi.",
+    "Current Streak": "Current Streak",
+    "Tactical Assessment": "Tactical Assessment",
+
+    // Action & Goals
+    "Lock in Goal": "Goal Lock Karo",
+    "Locking in Objective...": "Objective Lock Ho Raha Hai...",
+    "Enter Today's Mission": "Aaj ka Mission Shuru Karo",
+    "Forge Your First Goal": "Apna Pehla Goal Set Karo",
+
+    // Dashboard State & Headers
+    "Headquarters Uplink": "Headquarters Uplink",
+    "Loading Combat Dashboard": "Combat Dashboard Load Ho Raha Hai",
+    "Verifying credentials and analyzing tactical history...": "Credentials verify ho rahe hain aur tactical history analyze ho rahi hai...",
+    "Telemetry Error": "Telemetry Error",
+    "Retry Connection": "Connection Retry Karo",
+    "Mission Directive": "Mission Directive",
+    "No active mission. Forge your first goal.": "Koi active mission nahi hai. Apna pehla goal set karo.",
+    "Without a clear, uncompromising target, discipline has no direction. Commit your objective and establish your wartime standard.": "Bina clear aur uncompromising target ke, discipline ki koi direction nahi hoti. Apna objective commit karo aur apna wartime standard set karo.",
+    "Active Combat Objective": "Active Combat Objective",
+    "Daily Target": "Daily Target",
+    "DEADLINE": "DEADLINE",
+    "DEADLINE PENDING": "DEADLINE PENDING",
+    "DEADLINE IS TODAY": "DEADLINE AAJ HAI",
+    "DAYS REMAINING": "DIN BAAKI",
+    "DAY REMAINING": "DIN BAAKI",
+    "DAYS OVERDUE": "DIN OVERDUE",
+
+    // Streak Card
+    "DAYS UNBROKEN": "LAGATAR DIN",
+    "Streak at zero. Log today's mission to ignite.": "Streak zero pe hai. Shuru karne ke liye aaj ka mission log karo.",
+    "consecutive day logged without failure.": "lagatar din bina failure ke log hua.",
+    "consecutive days logged without failure.": "lagatar din bina failure ke log hue.",
+
+    // Verdict Card
+    "LAST VERDICT SCORE": "AAKHRI VERDICT SCORE",
+    "Substandard performance. Correct course immediately.": "Substandard performance. Turant course correct karo.",
+    "Standard satisfied. Maintain momentum.": "Standard poora hua. Momentum banaye rakho.",
+    "No prior verdict logged. Mission pending.": "Koi pichla verdict log nahi hua. Mission pending hai.",
+
+    // Directive
+    "TODAY'S DIRECTIVE": "AAJ KA DIRECTIVE",
+    "From Verdict": "Verdict Se",
+    "Non-negotiable operational order. Carry out without deviation.": "Non-negotiable operational order. Bina deviation ke poora karo.",
+
+    // Settings
+    "Preferred Language": "Preferred Language",
+    "Select language": "Language Chuno",
+    "Select preferred language": "Preferred language chuno",
+    "English": "English",
+    "Hindi": "Hindi",
+    "Marathi": "Marathi",
+    "Hinglish": "Hinglish",
+    "AI Configuration": "AI Configuration",
+    "Custom Intelligence": "Custom Intelligence",
+    "AI Provider Settings": "AI Provider Settings",
+    "Configure your personal AI credentials. Your key is stored securely with Row Level Security and used exclusively for your account operations.": "Apne personal AI credentials configure karo. Tumhari key Row Level Security ke saath securely store hoti hai aur sirf tumhare account ke liye use hoti hai.",
+    "Retrieving secure settings...": "Secure settings load ho rahi hain...",
+    "AI Provider": "AI Provider",
+    "Select AI provider": "AI provider chuno",
+    "Enter your API Key": "Apni API Key Daalo",
+    "Paste provider API key...": "Provider API key paste karo...",
+    "Save Settings": "Settings Save Karo",
+    "Saving Configuration...": "Configuration Save Ho Rahi Hai...",
+    "Settings saved. The AI is now using your key.": "Settings save ho gayi. AI ab tumhari key use kar raha hai.",
+    "API Key is required.": "API Key zaroori hai.",
+    "Isolation: Encrypted via Supabase RLS": "Isolation: Supabase RLS se Encrypted",
     "IRON MIND CORE": "IRON MIND CORE",
   },
 } as const

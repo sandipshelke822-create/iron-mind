@@ -48,6 +48,7 @@ const LANGUAGE_OPTIONS: Record<Language, string> = {
   en: "English",
   hi: "Hindi",
   mr: "Marathi",
+  hinglish: "Hinglish",
 }
 
 export default function SettingsPage() {
@@ -108,7 +109,10 @@ export default function SettingsPage() {
           }
           if (
             data.language &&
-            (data.language === "en" || data.language === "hi" || data.language === "mr")
+            (data.language === "en" ||
+              data.language === "hi" ||
+              data.language === "mr" ||
+              data.language === "hinglish")
           ) {
             setPreferredLanguage(data.language as Language)
             setContextLang(data.language as Language)
@@ -131,7 +135,7 @@ export default function SettingsPage() {
   }, [router, setContextLang])
 
   const handleLanguageChange = (val: string | null) => {
-    if (val === "en" || val === "hi" || val === "mr") {
+    if (val === "en" || val === "hi" || val === "mr" || val === "hinglish") {
       setPreferredLanguage(val as Language)
       setContextLang(val as Language)
     }
@@ -304,6 +308,12 @@ export default function SettingsPage() {
                         className="focus:bg-[#8B0000]/20 focus:text-[#f5f5f5] cursor-pointer"
                       >
                         Marathi
+                      </SelectItem>
+                      <SelectItem
+                        value="hinglish"
+                        className="focus:bg-[#8B0000]/20 focus:text-[#f5f5f5] cursor-pointer"
+                      >
+                        Hinglish
                       </SelectItem>
                     </SelectContent>
                   </Select>
