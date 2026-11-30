@@ -21,7 +21,7 @@ export const PROVIDER_MODELS: Record<AIProvider, string> = {
   gemini: "gemini-2.5-flash",
   deepseek: "deepseek-chat",
   openai: "gpt-4o-mini",
-  groq: "llama-3.3-70b-versatile",
+  groq: "openai/gpt-oss-120b",
 }
 
 export const PROVIDER_FALLBACK_MODELS: Record<AIProvider, string[]> = {
@@ -29,7 +29,7 @@ export const PROVIDER_FALLBACK_MODELS: Record<AIProvider, string[]> = {
   openai: ["gpt-4o", "gpt-3.5-turbo"],
   anthropic: ["claude-3-5-haiku-20241022", "claude-3-haiku-20240307"],
   deepseek: ["deepseek-reasoner"],
-  groq: ["llama-3.1-8b-instant", "mixtral-8x7b-32768"],
+  groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
 }
 
 function isValidProvider(value: string): value is AIProvider {
