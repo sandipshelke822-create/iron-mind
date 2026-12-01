@@ -604,20 +604,30 @@ function BattlePlanContent({ params }: PageProps) {
                 </p>
               </div>
             )}
-
-            {goal?.current_progress && (
-              <div className="rounded-xl border border-[#8B0000]/40 bg-[#120b0b] p-4 sm:p-5">
-                <div className="text-[11px] font-bold tracking-widest uppercase text-[#8B0000] mb-1.5 flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3.5" />
-                  BASELINE / ALREADY CONQUERED
-                </div>
-                <p className="text-sm sm:text-base text-[#f5f5f5] font-normal leading-relaxed whitespace-pre-line">
-                  {goal.current_progress}
-                </p>
-              </div>
-            )}
           </div>
         </header>
+
+        {/* BASELINE // ALREADY CONQUERED */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="size-4 text-[#8B0000]" />
+            <h2 className="text-xs uppercase tracking-widest font-extrabold text-[#8B0000]">
+              BASELINE // ALREADY CONQUERED
+            </h2>
+          </div>
+
+          <Card className="border-[#8B0000]/40 bg-[#111111]">
+            <CardContent className="pt-6">
+              <p className="text-sm sm:text-base text-[#f5f5f5] font-normal leading-relaxed whitespace-pre-line">
+                {goal?.current_progress?.trim()
+                  ? goal.current_progress
+                  : "No prior progress declared. Plan starts from baseline zero."}
+              </p>
+            </CardContent>
+          </Card>
+        </section>
+
+        <Separator className="bg-[#262626]" />
 
         {/* SECTION 1: ASSESSMENT */}
         <section className="space-y-4">

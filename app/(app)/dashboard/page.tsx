@@ -87,10 +87,14 @@ function extractCompletedTaskLogs(
       }
     }
 
-    if (!Array.isArray(items)) continue
+    const normalizedItems: unknown[] = Array.isArray(items)
+      ? items
+      : items && typeof items === "object"
+      ? [items]
+      : []
 
-    for (let i = 0; i < items.length; i++) {
-      const item = items[i]
+    for (let i = 0; i < normalizedItems.length; i++) {
+      const item = normalizedItems[i]
       if (typeof item === "string") {
         const trimmed = item.trim()
         if (trimmed) {

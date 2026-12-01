@@ -377,8 +377,7 @@ The user has ${daysLeft} days remaining. ${
         : "Mid-to-long term war campaign. Compounding daily execution required."
     }
 
-USER'S CURRENT PROGRESS (WHAT THEY HAVE ALREADY DONE): ${currentProgress || "None specified"}
-CRITICAL RULE: The user has already completed the tasks listed above. Do NOT tell them to do it again. Start the plan from the NEXT logical step.
+USER'S CURRENT PROGRESS (ALREADY DONE): ${currentProgress || "None specified"}. CRITICAL RULE: Do NOT tell the user to do these things again. Start from the NEXT step.
 
 USER'S RECENTLY COMPLETED TASKS (DO NOT REPEAT THESE):
 ${completedTasksSection}
