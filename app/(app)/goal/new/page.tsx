@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useTranslation } from "@/lib/translations"
-import { Clock, Image as ImageIcon, Flame, Ban, Calendar, Target } from "lucide-react"
+import { Clock, Image as ImageIcon, Flame, Ban, Calendar, Target, CheckCircle2 } from "lucide-react"
 
 export default function NewGoalPage() {
   const router = useRouter()
@@ -32,6 +32,7 @@ export default function NewGoalPage() {
   const [deadline, setDeadline] = React.useState("")
   const [dailyHours, setDailyHours] = React.useState("")
   const [currentLevel, setCurrentLevel] = React.useState<string | null>(null)
+  const [currentProgress, setCurrentProgress] = React.useState("")
 
   const [isLoading, setIsLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
@@ -83,6 +84,7 @@ export default function NewGoalPage() {
           deadline,
           daily_hours: hours,
           current_level: currentLevel,
+          current_progress: currentProgress.trim() || null,
         })
         .select("id")
         .single()
@@ -320,7 +322,25 @@ export default function NewGoalPage() {
             />
           </div>
 
-          {/* 10. Current Level */}
+          {/* 10. Current Progress */}
+          <div className="space-y-2">
+            <Label htmlFor="current_progress" className="text-sm font-semibold tracking-wide text-[#f5f5f5] flex items-center gap-2">
+              <CheckCircle2 className="size-3.5 text-[#8B0000]" />
+              What have you already achieved? (Current Progress)
+            </Label>
+            <Textarea
+              id="current_progress"
+              name="current_progress"
+              disabled={isLoading}
+              placeholder="e.g., Built the website (TheGrowSetu.com), registered domain, completed chapters 1-4. The AI will skip these and start from the next step."
+              rows={3}
+              value={currentProgress}
+              onChange={(e) => setCurrentProgress(e.target.value)}
+              className="border-[#262626] bg-[#1a1a1a] text-[#f5f5f5] placeholder:text-[#a3a3a3]/50 focus-visible:border-[#8B0000] focus-visible:ring-1 focus-visible:ring-[#8B0000] resize-y"
+            />
+          </div>
+
+          {/* 11. Current Level */}
           <div className="space-y-2">
             <Label htmlFor="currentLevel" className="text-sm font-semibold tracking-wide text-[#f5f5f5]">
               Current level

@@ -49,6 +49,8 @@ interface GeneratePlanRequestBody {
   sacrificeCost?: string | null
   stop_doing_list?: string | null
   stopDoingList?: string | null
+  current_progress?: string | null
+  currentProgress?: string | null
 }
 
 function extractCompletedTasks(
@@ -271,10 +273,10 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // 2. Fetch the goal record from Supabase to retrieve routine, sacrifice_cost, and stop_doing_list
+    // 2. Fetch the goal record from Supabase to retrieve routine, sacrifice_cost, stop_doing_list, and current_progress
     const { data: goalRecord, error: goalFetchError } = await supabase
       .from("goals")
-      .select("routine, sacrifice_cost, stop_doing_list")
+      .select("routine, sacrifice_cost, stop_doing_list, current_progress")
       .eq("id", goalId)
       .eq("user_id", user.id)
       .maybeSingle()
@@ -295,6 +297,12 @@ export async function POST(req: NextRequest) {
       body.stop_doing_list ||
       body.stopDoingList ||
       goalRecord?.stop_doing_list ||
+      ""
+    ).trim()
+    const currentProgress = (
+      body.current_progress ||
+      body.currentProgress ||
+      goalRecord?.current_progress ||
       ""
     ).trim()
 
@@ -368,6 +376,9 @@ The user has ${daysLeft} days remaining. ${
         ? "High urgency combat timeline. Every single hour is critical."
         : "Mid-to-long term war campaign. Compounding daily execution required."
     }
+
+USER'S CURRENT PROGRESS (WHAT THEY HAVE ALREADY DONE): ${currentProgress || "None specified"}
+CRITICAL RULE: The user has already completed the tasks listed above. Do NOT tell them to do it again. Start the plan from the NEXT logical step.
 
 USER'S RECENTLY COMPLETED TASKS (DO NOT REPEAT THESE):
 ${completedTasksSection}

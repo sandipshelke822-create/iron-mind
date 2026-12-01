@@ -33,6 +33,7 @@ import {
   Zap,
   KeyRound,
   Save,
+  CheckCircle2,
 } from "lucide-react"
 
 // ---------------------------------------------------------------------------
@@ -83,6 +84,7 @@ export interface Goal {
   deadline: string
   daily_hours: number
   current_level: string
+  current_progress?: string | null
   created_at: string
 }
 
@@ -455,6 +457,7 @@ function BattlePlanContent({ params }: PageProps) {
           routine: fetchedGoal.routine,
           sacrifice_cost: fetchedGoal.sacrifice_cost,
           stop_doing_list: fetchedGoal.stop_doing_list,
+          current_progress: fetchedGoal.current_progress,
         }),
       })
 
@@ -598,6 +601,18 @@ function BattlePlanContent({ params }: PageProps) {
                 </div>
                 <p className="text-sm sm:text-base text-[#a3a3a3] font-normal leading-relaxed">
                   &ldquo;{goal.why}&rdquo;
+                </p>
+              </div>
+            )}
+
+            {goal?.current_progress && (
+              <div className="rounded-xl border border-[#8B0000]/40 bg-[#120b0b] p-4 sm:p-5">
+                <div className="text-[11px] font-bold tracking-widest uppercase text-[#8B0000] mb-1.5 flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5" />
+                  BASELINE / ALREADY CONQUERED
+                </div>
+                <p className="text-sm sm:text-base text-[#f5f5f5] font-normal leading-relaxed whitespace-pre-line">
+                  {goal.current_progress}
                 </p>
               </div>
             )}
