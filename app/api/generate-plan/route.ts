@@ -51,6 +51,55 @@ interface GeneratePlanRequestBody {
   stopDoingList?: string | null
 }
 
+function extractCompletedTasks(
+  reports: Array<{ date?: string; completed_tasks: unknown }> | null
+): string[] {
+  if (!reports || reports.length === 0) return []
+
+  const seen = new Set<string>()
+  const tasks: string[] = []
+
+  const addTask = (raw: string) => {
+    const trimmed = raw.trim()
+    if (!trimmed) return
+    const key = trimmed.toLowerCase()
+    if (!seen.has(key)) {
+      seen.add(key)
+      tasks.push(trimmed)
+    }
+  }
+
+  for (const report of reports) {
+    let items: unknown = report.completed_tasks
+    if (typeof items === "string") {
+      const rawText = items
+      try {
+        items = JSON.parse(rawText)
+      } catch {
+        addTask(rawText)
+        continue
+      }
+    }
+
+    if (!Array.isArray(items)) continue
+
+    for (const item of items) {
+      if (typeof item === "string") {
+        addTask(item)
+      } else if (item && typeof item === "object") {
+        const obj = item as Record<string, unknown>
+        if (obj.completed === false) continue
+        const label = obj.task ?? obj.title ?? obj.name ?? obj.description
+        if (typeof label === "string") {
+          addTask(label)
+        }
+      }
+    }
+  }
+
+  return tasks
+}
+
 function calculateDaysRemaining(deadlineStr: string): number {
   const targetDate = new Date(deadlineStr)
   const now = new Date()
@@ -268,6 +317,32 @@ export async function POST(req: NextRequest) {
       .eq("user_id", user.id)
       .maybeSingle()
 
+    // Fetch user's recent daily_reports (last 14 days) to avoid repeating completed tasks
+    const fourteenDaysAgo = new Date()
+    fourteenDaysAgo.setUTCDate(fourteenDaysAgo.getUTCDate() - 14)
+    const fourteenDaysAgoStr = fourteenDaysAgo.toISOString().split("T")[0]
+
+    const { data: recentReports, error: recentReportsError } = await supabase
+      .from("daily_reports")
+      .select("date, completed_tasks")
+      .eq("user_id", user.id)
+      .gte("date", fourteenDaysAgoStr)
+      .order("date", { ascending: false })
+      .limit(14)
+
+    if (recentReportsError) {
+      console.warn(
+        "[generate-plan] Could not fetch recent daily reports:",
+        recentReportsError.message
+      )
+    }
+
+    const completedTasksHistory = extractCompletedTasks(recentReports)
+    const completedTasksSection =
+      completedTasksHistory.length > 0
+        ? completedTasksHistory.map((task) => `- ${task}`).join("\n")
+        : "- None logged in the last 14 days."
+
     const systemPrompt = getSystemPrompt(settingsData?.language || "en")
 
     const userPrompt = `
@@ -294,6 +369,9 @@ The user has ${daysLeft} days remaining. ${
         : "Mid-to-long term war campaign. Compounding daily execution required."
     }
 
+USER'S RECENTLY COMPLETED TASKS (DO NOT REPEAT THESE):
+${completedTasksSection}
+
 CRITICAL RULES:
 1. You must respond ONLY with a single valid JSON object.
 2. Do NOT wrap the JSON in markdown code blocks (\`\`\`json or \`\`\`).
@@ -304,7 +382,8 @@ CRITICAL RULES:
 7. THE SEED RULE: Do NOT overwhelm the user on Day 1. Day 1 must only be about setup and tiny wins (e.g., creating accounts, gathering tools, writing down the idea). Day 2 should be slightly bigger. Build the habit first.
 8. ROUTINE RULE: Respect the user's wake_up and sleep times. Schedule their peak focus blocks around their available hours.
 9. REMINDER: In the \`warrior_note\`, remind them of their \`sacrifice_cost\` and tell them to stop doing things in their \`stop_doing_list\`.
-10. The JSON must have this exact shape:
+10. Do NOT include any task that the user has already completed in the last 14 days. Build upon their progress, do not repeat it.
+11. The JSON must have this exact shape:
 {
   "assessment": "2-3 lines of brutal honest reality check about the goal and timeline",
   "weekly_milestones": [
