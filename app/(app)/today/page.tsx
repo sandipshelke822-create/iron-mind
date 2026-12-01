@@ -223,24 +223,26 @@ export default function TodayMissionPage() {
 
       setWarPlan(parsedMilestones)
 
-      const blocks = parsedMilestones.day_1_plan?.blocks || []
+      const blocks = Array.isArray(parsedMilestones?.day_1_plan?.blocks)
+        ? parsedMilestones.day_1_plan.blocks
+        : []
       setTasks(blocks)
-      setNonNegotiable(parsedMilestones.day_1_plan?.non_negotiable || "")
-
-      setIsLoading(false)
+      setNonNegotiable(parsedMilestones?.day_1_plan?.non_negotiable || "")
     } catch (err: unknown) {
       const message =
         err instanceof Error
           ? err.message
           : "An unexpected telemetry disruption occurred."
       setInitError(message)
+    } finally {
       setIsLoading(false)
     }
   }, [])
 
   React.useEffect(() => {
-    loadData()
-  }, [loadData])
+    void loadData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Checklist toggle helper
   const handleToggleTask = (index: number) => {

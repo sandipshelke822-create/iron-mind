@@ -501,7 +501,7 @@ function BattlePlanContent({ params }: PageProps) {
   const handleStartDayOne = () => {
     if (isNavigating) return
     setIsNavigating(true)
-    router.push("/today")
+    window.location.href = "/today"
   }
 
   // ---- Render by mode ----
