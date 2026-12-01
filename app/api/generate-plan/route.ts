@@ -383,7 +383,8 @@ CRITICAL RULES:
 8. ROUTINE RULE: Respect the user's wake_up and sleep times. Schedule their peak focus blocks around their available hours.
 9. REMINDER: In the \`warrior_note\`, remind them of their \`sacrifice_cost\` and tell them to stop doing things in their \`stop_doing_list\`.
 10. Do NOT include any task that the user has already completed in the last 14 days. Build upon their progress, do not repeat it.
-11. The JSON must have this exact shape:
+11. CRITICAL RULE: Look at the 'RECENTLY COMPLETED TASKS' list. If a task is already done, DO NOT include it in the new plan. Build the NEXT step.
+12. The JSON must have this exact shape:
 {
   "assessment": "2-3 lines of brutal honest reality check about the goal and timeline",
   "weekly_milestones": [

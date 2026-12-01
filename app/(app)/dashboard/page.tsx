@@ -20,6 +20,7 @@ import {
   AlertTriangle,
   RefreshCw,
   Crosshair,
+  CheckCircle2,
 } from "lucide-react"
 import { cn, calculateWorkingMondaysLeft } from "@/lib/utils"
 
@@ -46,10 +47,76 @@ interface DailyReport {
   id: string
   user_id: string
   date: string
+  completed_tasks?: unknown
   ai_score: number | null
   ai_verdict: string | null
   directive_tomorrow: string | null
   created_at: string
+}
+
+interface CompletedTaskLogEntry {
+  id: string
+  date: string
+  task: string
+  type?: string
+}
+
+function extractCompletedTaskLogs(
+  reports: Array<{ id?: string; date: string; completed_tasks: unknown }>
+): CompletedTaskLogEntry[] {
+  const entries: CompletedTaskLogEntry[] = []
+
+  for (let rIdx = 0; rIdx < reports.length; rIdx++) {
+    const report = reports[rIdx]
+    let items: unknown = report.completed_tasks
+
+    if (typeof items === "string") {
+      const rawText = items
+      try {
+        items = JSON.parse(rawText)
+      } catch {
+        const trimmed = rawText.trim()
+        if (trimmed) {
+          entries.push({
+            id: `${report.id || rIdx}-0`,
+            date: report.date,
+            task: trimmed,
+          })
+        }
+        continue
+      }
+    }
+
+    if (!Array.isArray(items)) continue
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i]
+      if (typeof item === "string") {
+        const trimmed = item.trim()
+        if (trimmed) {
+          entries.push({
+            id: `${report.id || rIdx}-${i}`,
+            date: report.date,
+            task: trimmed,
+          })
+        }
+      } else if (item && typeof item === "object") {
+        const obj = item as Record<string, unknown>
+        if (obj.completed === false) continue
+        const label = obj.task ?? obj.title ?? obj.name ?? obj.description
+        if (typeof label === "string" && label.trim()) {
+          entries.push({
+            id: `${report.id || rIdx}-${i}`,
+            date: report.date,
+            task: label.trim(),
+            type: typeof obj.type === "string" ? obj.type : undefined,
+          })
+        }
+      }
+    }
+  }
+
+  return entries
 }
 
 function calculateDaysRemaining(
@@ -185,6 +252,7 @@ export default function DashboardPage() {
   const [streak, setStreak] = React.useState<number>(0)
   const [latestReport, setLatestReport] = React.useState<DailyReport | null>(null)
   const [birthDate, setBirthDate] = React.useState<string | null>(null)
+  const [missionLog, setMissionLog] = React.useState<CompletedTaskLogEntry[]>([])
 
   const loadDashboardData = React.useCallback(async () => {
     setIsLoading(true)
@@ -263,6 +331,33 @@ export default function DashboardPage() {
         setLatestReport(reports[0])
       } else {
         setLatestReport(null)
+      }
+
+      // 4. Fetch last 14 days of daily_reports for Mission Log (completed tasks history)
+      const fourteenDaysAgo = new Date()
+      fourteenDaysAgo.setUTCDate(fourteenDaysAgo.getUTCDate() - 14)
+      const fourteenDaysAgoStr = fourteenDaysAgo.toISOString().split("T")[0]
+
+      const { data: recentReportsData, error: recentReportsErr } = await supabase
+        .from("daily_reports")
+        .select("id, date, completed_tasks")
+        .eq("user_id", user.id)
+        .gte("date", fourteenDaysAgoStr)
+        .order("date", { ascending: false })
+
+      if (recentReportsErr) {
+        console.warn("[Dashboard] Failed to retrieve mission log history:", recentReportsErr.message)
+        setMissionLog([])
+      } else {
+        setMissionLog(
+          extractCompletedTaskLogs(
+            (recentReportsData || []) as Array<{
+              id?: string
+              date: string
+              completed_tasks: unknown
+            }>
+          )
+        )
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "An unexpected failure occurred."
@@ -652,6 +747,55 @@ export default function DashboardPage() {
             <ArrowRight className="size-5" />
           </Button>
         </div>
+
+        {/* 7. MISSION LOG: WHAT YOU'VE CONQUERED */}
+        <section className="bg-[#111111] border border-[#262626] rounded-xl p-6 sm:p-8 space-y-5 shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] pb-4">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="size-4 text-[#8B0000]" />
+              <h2 className="text-xs sm:text-sm font-mono font-bold tracking-widest text-[#8B0000] uppercase">
+                MISSION LOG: WHAT YOU&apos;VE CONQUERED
+              </h2>
+            </div>
+            <span className="text-xs font-mono text-[#a3a3a3] uppercase tracking-wider">
+              LAST 14 DAYS // {missionLog.length} EXECUTED
+            </span>
+          </div>
+
+          {missionLog.length === 0 ? (
+            <div className="rounded-lg border border-[#262626] bg-[#1a1a1a]/60 p-5 text-center">
+              <p className="text-xs sm:text-sm font-mono text-[#a3a3a3] uppercase tracking-wider">
+                No completed operations logged in the last 14 days. Execute today&apos;s mission to build your record.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+              {missionLog.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#1a1a1a] px-4 py-3 hover:border-[#8B0000]/50 transition-colors"
+                >
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="size-4 text-[#8B0000] shrink-0 mt-0.5" />
+                    <span className="text-sm font-medium text-[#f5f5f5] leading-snug">
+                      {entry.task}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 pl-7 sm:pl-0">
+                    {entry.type && (
+                      <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#0a0a0a] border border-[#262626] text-[#a3a3a3]">
+                        {entry.type.replace("_", " ")}
+                      </span>
+                    )}
+                    <span className="text-[11px] font-mono text-[#a3a3a3] bg-[#0a0a0a] border border-[#262626] px-2.5 py-0.5 rounded">
+                      {formatDisplayDate(entry.date)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
       </div>
     </div>

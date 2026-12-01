@@ -368,14 +368,24 @@ function BattlePlanContent({ params }: PageProps) {
   const [error, setError] = React.useState<string | null>(null)
   const [goal, setGoal] = React.useState<Goal | null>(null)
   const [plan, setPlan] = React.useState<WarPlan | null>(null)
+  const [isNavigating, setIsNavigating] = React.useState<boolean>(false)
 
-  const loadOrCreatePlan = React.useCallback(async () => {
+  // Guard against duplicate / looping API calls for the same goalId
+  const activeRequestGoalIdRef = React.useRef<string | null>(null)
+  const loadedGoalIdRef = React.useRef<string | null>(null)
+
+  const loadOrCreatePlan = React.useCallback(async (force: boolean = false) => {
     if (!goalId) {
       setError("No target objective identifier provided.")
       setMode("error")
       return
     }
 
+    if (!force && (loadedGoalIdRef.current === goalId || activeRequestGoalIdRef.current === goalId)) {
+      return
+    }
+
+    activeRequestGoalIdRef.current = goalId
     setMode("loading")
     setError(null)
     setStatusMessage("Verifying active target credentials...")
@@ -410,7 +420,9 @@ function BattlePlanContent({ params }: PageProps) {
         .maybeSingle()
 
       if (planErr) {
-        console.warn("[BattlePlanPage] Error checking battle_plans table:", planErr)
+        setError(`Failed to verify existing battle plan: ${planErr.message}`)
+        setMode("error")
+        return
       }
 
       if (planData && planData.milestones) {
@@ -421,6 +433,7 @@ function BattlePlanContent({ params }: PageProps) {
           existingPlan = planData.milestones as WarPlan
         }
 
+        loadedGoalIdRef.current = goalId
         setPlan(existingPlan)
         setMode("plan")
         return
@@ -466,6 +479,7 @@ function BattlePlanContent({ params }: PageProps) {
       }
 
       const generatedPlan: WarPlan = await response.json()
+      loadedGoalIdRef.current = goalId
       setPlan(generatedPlan)
       setMode("plan")
     } catch (err: unknown) {
@@ -473,12 +487,22 @@ function BattlePlanContent({ params }: PageProps) {
         err instanceof Error ? err.message : "An unexpected tactical failure occurred."
       setError(message)
       setMode("error")
+    } finally {
+      if (activeRequestGoalIdRef.current === goalId) {
+        activeRequestGoalIdRef.current = null
+      }
     }
   }, [goalId])
 
   React.useEffect(() => {
-    loadOrCreatePlan()
+    void loadOrCreatePlan(false)
   }, [loadOrCreatePlan])
+
+  const handleStartDayOne = () => {
+    if (isNavigating) return
+    setIsNavigating(true)
+    router.push("/today")
+  }
 
   // ---- Render by mode ----
 
@@ -487,7 +511,7 @@ function BattlePlanContent({ params }: PageProps) {
   }
 
   if (mode === "key-required") {
-    return <KeyRequiredView onKeySaved={loadOrCreatePlan} />
+    return <KeyRequiredView onKeySaved={() => void loadOrCreatePlan(true)} />
   }
 
   if (mode === "error" || !plan) {
@@ -507,13 +531,15 @@ function BattlePlanContent({ params }: PageProps) {
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Button
-              onClick={() => loadOrCreatePlan()}
+              type="button"
+              onClick={() => void loadOrCreatePlan(true)}
               className="flex-1 h-11 bg-[#8B0000] hover:bg-[#6e0000] text-[#f5f5f5] font-bold uppercase tracking-wider transition-colors cursor-pointer"
             >
               <RefreshCw className="mr-2 size-4" />
               Retry Mobilization
             </Button>
             <Button
+              type="button"
               variant="outline"
               onClick={() => router.push("/goal/new")}
               className="h-11 border-[#262626] bg-[#1a1a1a] text-[#f5f5f5] hover:bg-[#262626] font-bold uppercase tracking-wider transition-colors cursor-pointer"
@@ -759,12 +785,23 @@ function BattlePlanContent({ params }: PageProps) {
           </div>
 
           <Button
+            type="button"
             size="lg"
-            onClick={() => router.push("/today")}
-            className="w-full sm:w-auto h-12 px-8 bg-[#8B0000] hover:bg-[#6e0000] text-[#f5f5f5] font-extrabold uppercase tracking-widest text-sm transition-all shadow-xl shadow-[#8B0000]/20 flex items-center justify-center gap-2 cursor-pointer"
+            disabled={isNavigating}
+            onClick={handleStartDayOne}
+            className="w-full sm:w-auto h-12 px-8 bg-[#8B0000] hover:bg-[#6e0000] disabled:opacity-70 text-[#f5f5f5] font-extrabold uppercase tracking-widest text-sm transition-all shadow-xl shadow-[#8B0000]/20 flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span>Start Day 1</span>
-            <ArrowRight className="size-4" />
+            {isNavigating ? (
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                <span>Deploying to Today...</span>
+              </>
+            ) : (
+              <>
+                <span>Start Day 1</span>
+                <ArrowRight className="size-4" />
+              </>
+            )}
           </Button>
         </div>
 

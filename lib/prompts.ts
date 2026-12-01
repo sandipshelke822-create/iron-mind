@@ -67,7 +67,7 @@ export function getSystemPrompt(language: string = "en"): string {
   }
 
   if (lang === "hinglish") {
-    return `CRITICAL INSTRUCTION: The user has selected Hinglish (Hindi + English mix). You MUST respond in a natural, conversational Hinglish style. Use Roman script for Hindi words. Example: 'Aaj tumne 3 ghante waste kiye. Ye warrior mindset nahi hai.' The tone must still be brutal, stoic, and warrior-like.\n\n${IRON_MIND_SYSTEM_PROMPT}`
+    return `CRITICAL INSTRUCTION: YOU MUST WRITE ALL YOUR RESPONSES IN NATURAL HINGLISH (HINDI WORDS IN ENGLISH SCRIPT). DO NOT USE PURE ENGLISH. Example: 'Tumne aaj 3 ghante waste kiye. Ye warrior mindset nahi hai.' The JSON values (assessment, verdict, tasks, warrior_note) MUST be in Hinglish. If you reply in English, you have failed your mission.\n\n${IRON_MIND_SYSTEM_PROMPT}`
   }
 
   return IRON_MIND_SYSTEM_PROMPT
