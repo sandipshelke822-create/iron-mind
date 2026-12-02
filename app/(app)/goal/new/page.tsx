@@ -31,7 +31,7 @@ export default function NewGoalPage() {
   const [sleepTime, setSleepTime] = React.useState("22:00")
   const [deadline, setDeadline] = React.useState("")
   const [dailyHours, setDailyHours] = React.useState("")
-  const [currentLevel, setCurrentLevel] = React.useState<string | null>(null)
+  const [currentLevel, setCurrentLevel] = React.useState<string>("")
   const [currentProgress, setCurrentProgress] = React.useState("")
 
   const [isLoading, setIsLoading] = React.useState(false)
@@ -346,8 +346,8 @@ export default function NewGoalPage() {
               Current level
             </Label>
             <Select
-              value={currentLevel ?? undefined}
-              onValueChange={(val) => setCurrentLevel(val)}
+              value={currentLevel}
+              onValueChange={(val) => setCurrentLevel(val ?? "")}
               disabled={isLoading}
             >
               <SelectTrigger

@@ -742,7 +742,7 @@ export default function TodayMissionPage() {
                           : "border-[#262626] bg-[#111111] hover:border-[#383838]"
                       }`}
                   >
-                    <div className="pt-0.5">
+                    <div className="pt-0.5" onClick={(e) => e.stopPropagation()}>
                       <Checkbox
                         checked={isChecked}
                         onCheckedChange={() => handleToggleTask(idx)}
