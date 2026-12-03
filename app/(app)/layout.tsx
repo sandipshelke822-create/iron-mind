@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Navbar } from "@/components/navbar"
+import { GoalChatbot } from "@/components/goal-chatbot"
 import { LanguageProvider } from "@/lib/language-context"
 
 export default function AppLayout({
@@ -14,6 +15,7 @@ export default function AppLayout({
         <div className="flex-1">
           {children}
         </div>
+        <GoalChatbot />
       </div>
     </LanguageProvider>
   )

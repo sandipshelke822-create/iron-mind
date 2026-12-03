@@ -10,6 +10,16 @@ import {
   Card,
 } from "@/components/ui/card"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import {
   Target,
   Flame,
   ShieldAlert,
@@ -21,6 +31,7 @@ import {
   RefreshCw,
   Crosshair,
   CheckCircle2,
+  Pencil,
 } from "lucide-react"
 import { cn, calculateWorkingMondaysLeft } from "@/lib/utils"
 
@@ -40,6 +51,7 @@ interface Goal {
   deadline: string
   daily_hours: number
   current_level: string
+  current_progress?: string | null
   created_at: string
 }
 
@@ -258,6 +270,13 @@ export default function DashboardPage() {
   const [birthDate, setBirthDate] = React.useState<string | null>(null)
   const [missionLog, setMissionLog] = React.useState<CompletedTaskLogEntry[]>([])
 
+  // Edit Current Progress Modal State
+  const [isProgressModalOpen, setIsProgressModalOpen] = React.useState<boolean>(false)
+  const [progressDraft, setProgressDraft] = React.useState<string>("")
+  const [isLoadingProgress, setIsLoadingProgress] = React.useState<boolean>(false)
+  const [isSavingProgress, setIsSavingProgress] = React.useState<boolean>(false)
+  const [progressError, setProgressError] = React.useState<string | null>(null)
+
   const loadDashboardData = React.useCallback(async () => {
     setIsLoading(true)
     setError(null)
@@ -374,6 +393,73 @@ export default function DashboardPage() {
   React.useEffect(() => {
     loadDashboardData()
   }, [loadDashboardData])
+
+  const handleOpenProgressModal = async () => {
+    if (!goal) return
+    setProgressError(null)
+    setProgressDraft(goal.current_progress ?? "")
+    setIsProgressModalOpen(true)
+    setIsLoadingProgress(true)
+
+    try {
+      const supabase = createClient()
+      const { data, error: fetchErr } = await supabase
+        .from("goals")
+        .select("current_progress")
+        .eq("id", goal.id)
+        .single()
+
+      if (fetchErr) {
+        setProgressError(`Failed to fetch latest progress: ${fetchErr.message}`)
+      } else {
+        const fetchedProgress = data?.current_progress ?? ""
+        setProgressDraft(fetchedProgress)
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to load current progress."
+      setProgressError(msg)
+    } finally {
+      setIsLoadingProgress(false)
+    }
+  }
+
+  const handleSaveProgress = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!goal) return
+
+    setProgressError(null)
+    setIsSavingProgress(true)
+
+    try {
+      const supabase = createClient()
+      const newText = progressDraft.trim() || null
+
+      const { error: updateErr } = await supabase
+        .from("goals")
+        .update({ current_progress: newText })
+        .eq("id", goal.id)
+
+      if (updateErr) {
+        setProgressError(updateErr.message || "Failed to update progress.")
+        return
+      }
+
+      setGoal((prev) =>
+        prev
+          ? {
+              ...prev,
+              current_progress: newText,
+            }
+          : prev
+      )
+      setIsProgressModalOpen(false)
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Unexpected error while saving progress."
+      setProgressError(msg)
+    } finally {
+      setIsSavingProgress(false)
+    }
+  }
 
   // =========================================================================
   // 1. LOADING STATE
@@ -609,13 +695,25 @@ export default function DashboardPage() {
 
         {/* 3. ACTIVE GOAL TITLE & DEADLINE */}
         <div className="bg-[#111111] border border-[#262626] rounded-xl p-6 sm:p-8 space-y-4 shadow-xl">
-          <div className="flex items-center justify-between border-b border-[#262626] pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] pb-4">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#8B0000]/60 bg-[#8B0000]/15 px-3 py-1 text-xs font-bold uppercase tracking-widest text-[#8B0000]">
               <Crosshair className="size-3.5" />
               {t("Active Combat Objective")}
             </div>
-            <div className="text-xs font-mono text-[#a3a3a3] uppercase tracking-wider hidden sm:block">
-              {t("Daily Target")}: {goal.daily_hours}h
+            <div className="flex items-center gap-3">
+              <div className="text-xs font-mono text-[#a3a3a3] uppercase tracking-wider hidden sm:block">
+                {t("Daily Target")}: {goal.daily_hours}h
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void handleOpenProgressModal()}
+                className="h-8 border-[#262626] bg-[#1a1a1a] text-[#f5f5f5] hover:border-[#8B0000] hover:bg-[#8B0000]/15 hover:text-[#f5f5f5] text-xs font-mono uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+              >
+                <Pencil className="size-3 text-[#8B0000]" />
+                <span>Edit Progress</span>
+              </Button>
             </div>
           </div>
 
@@ -642,6 +740,18 @@ export default function DashboardPage() {
                 <span>{deadlineInfo.text}</span>
               </div>
             </div>
+
+            {goal.current_progress && (
+              <div className="pt-3 border-t border-[#1f1f1f] space-y-1">
+                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#8B0000] flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5" />
+                  <span>Baseline // Already Conquered</span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#a3a3a3] whitespace-pre-line leading-relaxed">
+                  {goal.current_progress}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -802,6 +912,85 @@ export default function DashboardPage() {
         </section>
 
       </div>
+
+      {/* Edit Current Progress Modal */}
+      <Dialog open={isProgressModalOpen} onOpenChange={setIsProgressModalOpen}>
+        <DialogContent className="bg-[#111111] border border-[#262626] text-[#f5f5f5] sm:max-w-lg p-6">
+          <DialogHeader>
+            <DialogTitle className="text-base font-extrabold uppercase tracking-wider text-[#f5f5f5] flex items-center gap-2">
+              <Pencil className="size-4 text-[#8B0000]" />
+              <span>Edit Past Achievements</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs font-mono text-[#a3a3a3]">
+              Update what you have already completed for &ldquo;{goal.title}&rdquo;. The AI coach uses this baseline to avoid repeating completed steps.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleSaveProgress} className="space-y-4">
+            {progressError && (
+              <div
+                role="alert"
+                className="rounded-md border border-[#8B0000]/60 bg-[#8B0000]/10 px-3 py-2 text-xs font-medium text-red-400"
+              >
+                {progressError}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label
+                htmlFor="edit_current_progress"
+                className="text-xs font-semibold uppercase tracking-wider text-[#a3a3a3]"
+              >
+                Already Conquered / Current Progress
+              </Label>
+
+              {isLoadingProgress ? (
+                <div className="flex items-center gap-2 py-6 text-xs font-mono text-[#a3a3a3]">
+                  <Loader2 className="size-4 animate-spin text-[#8B0000]" />
+                  <span>Retrieving baseline from headquarters...</span>
+                </div>
+              ) : (
+                <Textarea
+                  id="edit_current_progress"
+                  name="edit_current_progress"
+                  rows={5}
+                  disabled={isSavingProgress}
+                  value={progressDraft}
+                  onChange={(e) => setProgressDraft(e.target.value)}
+                  placeholder={"- Going to gym consistently for 1 month\n- Built the website (TheGrowSetu.com)"}
+                  className="border-[#262626] bg-[#1a1a1a] text-[#f5f5f5] placeholder:text-[#a3a3a3]/40 focus-visible:border-[#8B0000] focus-visible:ring-1 focus-visible:ring-[#8B0000] resize-y"
+                />
+              )}
+            </div>
+
+            <DialogFooter className="bg-[#0a0a0a]/60 border-[#262626] -mx-6 -mb-6 px-6 py-4">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSavingProgress}
+                onClick={() => setIsProgressModalOpen(false)}
+                className="border-[#262626] bg-[#1a1a1a] text-[#a3a3a3] hover:bg-[#262626] hover:text-[#f5f5f5] cursor-pointer"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={isLoadingProgress || isSavingProgress}
+                className="bg-[#8B0000] hover:bg-[#6e0000] text-[#f5f5f5] font-bold uppercase tracking-wider cursor-pointer"
+              >
+                {isSavingProgress ? (
+                  <span className="flex items-center gap-2">
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>Saving...</span>
+                  </span>
+                ) : (
+                  "Save Progress"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
