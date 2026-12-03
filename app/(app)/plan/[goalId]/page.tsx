@@ -100,6 +100,14 @@ interface PageProps {
 // Helpers
 // ---------------------------------------------------------------------------
 
+function parseProgressItems(raw: string | null | undefined): string[] {
+  if (!raw || !raw.trim()) return []
+  return raw
+    .split(/\r?\n|(?:\s+-\s+)/)
+    .map((line) => line.replace(/^\s*(?:[-*•]|\d+\.)\s*/, "").trim())
+    .filter(Boolean)
+}
+
 function formatBlockType(type: string): string {
   switch (type.toLowerCase()) {
     case "deep_work":
@@ -558,6 +566,7 @@ function BattlePlanContent({ params }: PageProps) {
   // ---- Plan view (unchanged) ----
 
   const nonNegotiableText = plan.day_1_plan?.non_negotiable || ""
+  const progressItems = parseProgressItems(goal?.current_progress)
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-[#f5f5f5] selection:bg-[#8B0000] selection:text-[#f5f5f5] pb-24">
@@ -618,11 +627,23 @@ function BattlePlanContent({ params }: PageProps) {
 
           <Card className="border-[#8B0000]/40 bg-[#111111]">
             <CardContent className="pt-6">
-              <p className="text-sm sm:text-base text-[#f5f5f5] font-normal leading-relaxed whitespace-pre-line">
-                {goal?.current_progress?.trim()
-                  ? goal.current_progress
-                  : "No prior progress declared. Plan starts from baseline zero."}
-              </p>
+              {progressItems.length > 0 ? (
+                <ul className="space-y-2.5">
+                  {progressItems.map((item, idx) => (
+                    <li
+                      key={`${idx}-${item}`}
+                      className="flex items-start gap-3 text-sm sm:text-base text-[#f5f5f5] leading-relaxed"
+                    >
+                      <CheckCircle2 className="size-4 text-[#8B0000] shrink-0 mt-1" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm sm:text-base text-[#a3a3a3] font-normal leading-relaxed">
+                  No prior progress declared. Plan starts from baseline zero.
+                </p>
+              )}
             </CardContent>
           </Card>
         </section>

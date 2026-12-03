@@ -377,7 +377,10 @@ The user has ${daysLeft} days remaining. ${
         : "Mid-to-long term war campaign. Compounding daily execution required."
     }
 
-USER'S CURRENT PROGRESS (ALREADY DONE): ${currentProgress || "None specified"}. CRITICAL RULE: Do NOT tell the user to do these things again. Start from the NEXT step.
+[USER'S PAST ACHIEVEMENTS / ALREADY DONE]:
+${currentProgress || "None specified"}
+
+CRITICAL RULE: Analyze the [USER'S PAST ACHIEVEMENTS / ALREADY DONE] above. Do NOT tell the user to do these things again in the Day 1 plan or weekly milestones. Start the plan from the NEXT logical step.
 
 USER'S RECENTLY COMPLETED TASKS (DO NOT REPEAT THESE):
 ${completedTasksSection}
@@ -389,7 +392,7 @@ CRITICAL RULES:
 4. Adhere strictly to the zero-emojis rule. Never include emojis anywhere.
 5. In "day_1_plan", provide concrete, realistic time blocks that distribute the user's ${numericDailyHours} daily hours with precision.
 6. Each block "type" must be strictly one of: "deep_work", "revision", "test", or "rest".
-7. THE SEED RULE: Do NOT overwhelm the user on Day 1. Day 1 must only be about setup and tiny wins (e.g., creating accounts, gathering tools, writing down the idea). Day 2 should be slightly bigger. Build the habit first.
+7. THE SEED RULE: Only if [USER'S PAST ACHIEVEMENTS / ALREADY DONE] is empty/none, keep Day 1 to setup and tiny wins (e.g., creating accounts, gathering tools, writing down the idea). If the user already has past achievements, skip setup and start from the NEXT logical step.
 8. ROUTINE RULE: Respect the user's wake_up and sleep times. Schedule their peak focus blocks around their available hours.
 9. REMINDER: In the \`warrior_note\`, remind them of their \`sacrifice_cost\` and tell them to stop doing things in their \`stop_doing_list\`.
 10. Do NOT include any task that the user has already completed in the last 14 days. Build upon their progress, do not repeat it.

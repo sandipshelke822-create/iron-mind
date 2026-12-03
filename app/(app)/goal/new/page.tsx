@@ -326,14 +326,14 @@ export default function NewGoalPage() {
           <div className="space-y-2">
             <Label htmlFor="current_progress" className="text-sm font-semibold tracking-wide text-[#f5f5f5] flex items-center gap-2">
               <CheckCircle2 className="size-3.5 text-[#8B0000]" />
-              What have you already achieved? (Current Progress)
+              What have you already achieved? (e.g., - Going to gym for 1 month - Built the website)
             </Label>
             <Textarea
               id="current_progress"
               name="current_progress"
               disabled={isLoading}
-              placeholder="e.g., Built the website (TheGrowSetu.com), registered domain, completed chapters 1-4. The AI will skip these and start from the next step."
-              rows={3}
+              placeholder={"- Going to gym consistently for 1 month\n- Built the website (TheGrowSetu.com)\n- Registered domain and completed initial setup"}
+              rows={4}
               value={currentProgress}
               onChange={(e) => setCurrentProgress(e.target.value)}
               className="border-[#262626] bg-[#1a1a1a] text-[#f5f5f5] placeholder:text-[#a3a3a3]/50 focus-visible:border-[#8B0000] focus-visible:ring-1 focus-visible:ring-[#8B0000] resize-y"
