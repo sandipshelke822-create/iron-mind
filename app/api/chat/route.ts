@@ -19,6 +19,8 @@ export interface ChatCoachingResponse {
   reply: string
   success_probability: number
   suggested_next_task: string
+  should_update_progress: boolean
+  new_progress_summary: string
 }
 
 const CHAT_SYSTEM_PROMPT = `You are IRON MIND, a brutal but helpful Hinglish coach.
@@ -37,14 +39,17 @@ OPERATIONAL INSTRUCTIONS:
 - Acknowledge their progress, update the plan accordingly, and give them the next immediate task.
 - Respond strictly in Hinglish (Hindi words in English script). Do NOT reply in pure English or Devanagari.
 - ALSO, calculate a 'success_probability' (0-100%) based on their consistency and current progress. Be realistic.
+- If the user tells you they have completed a major milestone (like building a website, going to the gym, etc.), set \`should_update_progress\` to true, and provide a concise \`new_progress_summary\`. If not, set it to false (and set \`new_progress_summary\` to "").
 - ZERO EMOJIS: Never use emojis anywhere in your output.
 - You must respond ONLY with a single valid JSON object with no markdown code fences and no extra preamble or trailing text.
 
 REQUIRED JSON SHAPE:
 {
-  "reply": "Hinglish response string here",
+  "reply": "Hinglish response",
   "success_probability": 75,
-  "suggested_next_task": "Specific task in Hinglish"
+  "suggested_next_task": "...",
+  "should_update_progress": true,
+  "new_progress_summary": "String summarizing what they just said they completed (e.g., 'Built TheGrowSetu.com')"
 }
 `
 
@@ -114,10 +119,24 @@ function parseAndValidateChatResponse(rawText: string): ChatCoachingResponse {
     throw new Error("Invalid chat response: missing or non-string 'suggested_next_task'")
   }
 
+  const shouldUpdateProgress =
+    typeof candidate.should_update_progress === "boolean"
+      ? candidate.should_update_progress
+      : typeof candidate.should_update_progress === "string"
+      ? candidate.should_update_progress.trim().toLowerCase() === "true"
+      : false
+
+  const newProgressSummary =
+    typeof candidate.new_progress_summary === "string"
+      ? candidate.new_progress_summary.trim()
+      : ""
+
   return {
     reply: candidate.reply.trim(),
     success_probability: successProbability,
     suggested_next_task: candidate.suggested_next_task.trim(),
+    should_update_progress: shouldUpdateProgress,
+    new_progress_summary: newProgressSummary,
   }
 }
 
@@ -256,8 +275,8 @@ LATEST USER MESSAGE:
 "${message.trim()}"
 
 INSTRUCTIONS:
-Respond strictly in Hinglish (Hindi words written in English/Roman script). Acknowledge what the user has achieved so far, adjust/update their plan forward without repeating completed steps, calculate a realistic success_probability (0-100), and provide one concrete suggested_next_task in Hinglish.
-Return ONLY a single valid JSON object with exact keys: "reply", "success_probability", "suggested_next_task".
+Respond strictly in Hinglish (Hindi words written in English/Roman script). Acknowledge what the user has achieved so far, adjust/update their plan forward without repeating completed steps, calculate a realistic success_probability (0-100), and provide one concrete suggested_next_task in Hinglish. If the user states they completed a major milestone, set should_update_progress to true and provide a concise new_progress_summary.
+Return ONLY a single valid JSON object with exact keys: "reply", "success_probability", "suggested_next_task", "should_update_progress", "new_progress_summary".
 `.trim()
 
     // 5. Invoke AI
@@ -293,7 +312,52 @@ Return ONLY a single valid JSON object with exact keys: "reply", "success_probab
       )
     }
 
-    return NextResponse.json(parsedResponse, { status: 200 })
+    // 7. If AI detected a new completed milestone, append it to goals.current_progress
+    let progressUpdated = false
+    if (parsedResponse.should_update_progress && parsedResponse.new_progress_summary) {
+      const { data: latestGoalRow, error: fetchProgressError } = await supabase
+        .from("goals")
+        .select("current_progress")
+        .eq("id", goal.id)
+        .eq("user_id", user.id)
+        .single()
+
+      if (fetchProgressError) {
+        console.warn("[chat] Could not fetch latest current_progress:", fetchProgressError.message)
+      } else {
+        const existingProgress = (latestGoalRow?.current_progress ?? "").trim()
+        const summaryLine = `- ${parsedResponse.new_progress_summary.replace(/^\s*[-*•]\s*/, "")}`
+        const alreadyIncluded = existingProgress
+          .toLowerCase()
+          .includes(parsedResponse.new_progress_summary.toLowerCase())
+
+        const combinedProgress = alreadyIncluded
+          ? existingProgress
+          : existingProgress
+          ? `${existingProgress}\n${summaryLine}`
+          : summaryLine
+
+        const { error: updateProgressError } = await supabase
+          .from("goals")
+          .update({ current_progress: combinedProgress })
+          .eq("id", goal.id)
+          .eq("user_id", user.id)
+
+        if (updateProgressError) {
+          console.warn("[chat] Failed to update goals.current_progress:", updateProgressError.message)
+        } else {
+          progressUpdated = true
+        }
+      }
+    }
+
+    return NextResponse.json(
+      {
+        ...parsedResponse,
+        progress_updated: progressUpdated,
+      },
+      { status: 200 }
+    )
   } catch (error: unknown) {
     const errMsg = error instanceof Error ? error.message : "Internal server error"
     console.error("[chat] Unhandled error:", error)
