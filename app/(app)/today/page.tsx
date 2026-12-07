@@ -188,46 +188,43 @@ export default function TodayMissionPage() {
           directive_tomorrow: existingReport.directive_tomorrow || "Execute at dawn.",
           date: existingReport.date,
         })
-        setIsLoading(false)
         return
       }
 
-      // 4. Fetch the latest battle plan for this goal
-      setLoadingStatus("Loading Day 1 tactical schedule...")
-      const { data: planData, error: planErr } = await supabase
-        .from("battle_plans")
-        .select("*")
-        .eq("goal_id", activeGoal.id)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle()
+      // 4. New day — generate fresh daily tasks dynamically from /api/generate-daily-tasks
+      setLoadingStatus("Generating today's dynamic mission directives...")
+      const tasksRes = await fetch("/api/generate-daily-tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goalId: activeGoal.id }),
+      })
 
-      if (planErr) {
-        setInitError(`Failed to retrieve battle plan: ${planErr.message}`)
-        setIsLoading(false)
+      if (!tasksRes.ok) {
+        const errJson = (await tasksRes.json().catch(() => ({}))) as {
+          error?: string
+        }
+        setInitError(
+          errJson.error ||
+            `Failed to generate today's daily tasks (HTTP ${tasksRes.status}).`
+        )
         return
       }
 
-      if (!planData || !planData.milestones) {
+      const generatedTasks = (await tasksRes.json()) as PlanBlock[]
+      if (!Array.isArray(generatedTasks) || generatedTasks.length === 0) {
+        setTasks([])
         setWarPlan(null)
-        setIsLoading(false)
         return
       }
 
-      let parsedMilestones: WarPlan
-      if (typeof planData.milestones === "string") {
-        parsedMilestones = JSON.parse(planData.milestones) as WarPlan
-      } else {
-        parsedMilestones = planData.milestones as WarPlan
-      }
-
-      setWarPlan(parsedMilestones)
-
-      const blocks = Array.isArray(parsedMilestones?.day_1_plan?.blocks)
-        ? parsedMilestones.day_1_plan.blocks
-        : []
-      setTasks(blocks)
-      setNonNegotiable(parsedMilestones?.day_1_plan?.non_negotiable || "")
+      setWarPlan({
+        day_1_plan: {
+          blocks: generatedTasks,
+          non_negotiable: generatedTasks[0]?.task || "",
+        },
+      })
+      setTasks(generatedTasks)
+      setNonNegotiable(generatedTasks[0]?.task || "")
     } catch (err: unknown) {
       const message =
         err instanceof Error
@@ -441,36 +438,8 @@ export default function TodayMissionPage() {
     )
   }
 
-  if (!warPlan || tasks.length === 0) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] text-[#f5f5f5] flex items-center justify-center px-4 py-12 selection:bg-[#8B0000] selection:text-[#f5f5f5]">
-        <div className="w-full max-w-lg bg-[#111111] border border-[#262626] rounded-xl p-8 space-y-6 text-center shadow-2xl">
-          <div className="flex justify-center">
-            <div className="size-14 rounded-full bg-[#1a1a1a] border border-[#262626] flex items-center justify-center text-[#8B0000]">
-              <ShieldAlert className="size-7" />
-            </div>
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-xl font-bold uppercase tracking-tight text-[#f5f5f5]">
-              No Battle Plan Generated
-            </h1>
-            <p className="text-sm text-[#a3a3a3]">
-              Objective exists, but no operational schedule has been forged for &ldquo;{goal.title}&rdquo;.
-            </p>
-          </div>
-          <Button
-            onClick={() => router.push(`/plan/${goal.id}`)}
-            className="w-full h-11 bg-[#8B0000] hover:bg-[#6e0000] text-[#f5f5f5] font-bold uppercase tracking-wider transition-colors cursor-pointer"
-          >
-            Engineer Battle Plan
-          </Button>
-        </div>
-      </div>
-    )
-  }
-
   // =========================================================================
-  // 4. VERDICT MODE (AI Judgment Display)
+  // 3. VERDICT MODE (AI Judgment Display - checked before empty tasks)
   // =========================================================================
   if (verdictData) {
     const isLowScore = verdictData.score <= 4
@@ -638,6 +607,37 @@ export default function TodayMissionPage() {
             </Button>
           </div>
 
+        </div>
+      </div>
+    )
+  }
+
+  // =========================================================================
+  // 4. NO TASKS STATE
+  // =========================================================================
+  if (!warPlan || tasks.length === 0) {
+    return (
+      <div className="min-h-screen bg-[#0a0a0a] text-[#f5f5f5] flex items-center justify-center px-4 py-12 selection:bg-[#8B0000] selection:text-[#f5f5f5]">
+        <div className="w-full max-w-lg bg-[#111111] border border-[#262626] rounded-xl p-8 space-y-6 text-center shadow-2xl">
+          <div className="flex justify-center">
+            <div className="size-14 rounded-full bg-[#1a1a1a] border border-[#262626] flex items-center justify-center text-[#8B0000]">
+              <ShieldAlert className="size-7" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-xl font-bold uppercase tracking-tight text-[#f5f5f5]">
+              No Daily Mission Generated
+            </h1>
+            <p className="text-sm text-[#a3a3a3]">
+              Objective exists, but no operational tasks were generated for &ldquo;{goal.title}&rdquo;.
+            </p>
+          </div>
+          <Button
+            onClick={() => void loadData()}
+            className="w-full h-11 bg-[#8B0000] hover:bg-[#6e0000] text-[#f5f5f5] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            Generate Today&apos;s Tasks
+          </Button>
         </div>
       </div>
     )

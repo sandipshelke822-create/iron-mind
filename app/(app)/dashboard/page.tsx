@@ -34,6 +34,7 @@ import {
   Pencil,
 } from "lucide-react"
 import { cn, calculateWorkingMondaysLeft } from "@/lib/utils"
+import { CountdownTimer } from "@/components/countdown-timer"
 
 interface Goal {
   id: string
@@ -637,6 +638,9 @@ export default function DashboardPage() {
             )}
           </div>
         </div>
+
+        {/* 1b. REAL-TIME COUNTDOWN TIMER */}
+        <CountdownTimer deadline={goal.deadline} />
 
         {/* 2. TIME WATCH WIDGET */}
         <div className="bg-[#111111] border border-[#262626] rounded-xl p-6 sm:p-8 space-y-4 shadow-xl">

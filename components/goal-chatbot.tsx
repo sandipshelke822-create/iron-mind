@@ -221,45 +221,40 @@ function GoalChatbotInner() {
     setIsRegenerating(true)
 
     try {
-      const supabase = createClient()
-      const { data: goalData, error: goalErr } = await supabase
-        .from("goals")
-        .select("*")
-        .eq("id", activeGoalId)
-        .single()
-
-      if (goalErr || !goalData) {
-        throw new Error(goalErr?.message || "Active goal details could not be loaded.")
-      }
-
-      const res = await fetch("/api/generate-plan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          goalId: goalData.id,
-          title: goalData.title,
-          why: goalData.why,
-          deadline: goalData.deadline,
-          dailyHours: goalData.daily_hours,
-          currentLevel: goalData.current_level,
-          routine: goalData.routine,
-          sacrifice_cost: goalData.sacrifice_cost,
-          stop_doing_list: goalData.stop_doing_list,
-          current_progress: goalData.current_progress,
-        }),
+      // 1. Delete today's daily_reports so /today treats today as a fresh mission day
+      const deleteRes = await fetch("/api/generate-daily-tasks", {
+        method: "DELETE",
       })
 
-      if (!res.ok) {
-        const errJson = (await res.json().catch(() => ({}))) as {
+      if (!deleteRes.ok) {
+        const errJson = (await deleteRes.json().catch(() => ({}))) as {
           error?: string
         }
         throw new Error(
-          errJson.error || `Failed to regenerate war plan (HTTP ${res.status}).`
+          errJson.error ||
+            `Failed to clear today's daily report (HTTP ${deleteRes.status}).`
+        )
+      }
+
+      // 2. Hit /api/generate-daily-tasks to generate fresh tasks based on updated progress
+      const tasksRes = await fetch("/api/generate-daily-tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goalId: activeGoalId }),
+      })
+
+      if (!tasksRes.ok) {
+        const errJson = (await tasksRes.json().catch(() => ({}))) as {
+          error?: string
+        }
+        throw new Error(
+          errJson.error ||
+            `Failed to generate fresh daily tasks (HTTP ${tasksRes.status}).`
         )
       }
 
       setProgressUpdated(false)
-      window.location.href = window.location.pathname
+      window.location.href = "/today"
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : "War plan regenerate nahi ho paya."

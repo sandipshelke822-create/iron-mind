@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
+import { CountdownTimer } from "@/components/countdown-timer"
 import {
   ShieldAlert,
   Calendar,
@@ -613,6 +614,8 @@ function BattlePlanContent({ params }: PageProps) {
                 </p>
               </div>
             )}
+
+            {goal?.deadline && <CountdownTimer deadline={goal.deadline} />}
           </div>
         </header>
 
